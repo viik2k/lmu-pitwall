@@ -946,6 +946,17 @@ async fn task_broadcaster(
                         .map(|v| v.mInPits != 0)
                         .unwrap_or(false);
 
+                    // The game's own stop counter — authoritative where a fuel
+                    // spike is not: a tyre-only stop or a drive-through moves
+                    // this and never touches the tank.
+                    let pitstops = player_sc
+                        .map(|v| v.mNumPitstops as i32)
+                        .unwrap_or(0);
+
+                    let under_yellow = player_sc
+                        .map(|v| v.mUnderYellow != 0)
+                        .unwrap_or(false);
+
                     let last_lap_time = player_sc
                         .map(|v| v.mLastLapTime)
                         .unwrap_or(-1.0);
@@ -957,7 +968,7 @@ async fn task_broadcaster(
                         -1
                     };
 
-                    fuel_snapshot = fuel_tracker.update(current_fuel, current_lap, in_pits, session_laps_remaining, last_lap_time);
+                    fuel_snapshot = fuel_tracker.update(current_fuel, current_lap, in_pits, pitstops, under_yellow, session_laps_remaining, last_lap_time);
                 }
             }
 
